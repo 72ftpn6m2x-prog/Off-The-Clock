@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Server Stories</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f7f7f7;
+      margin: 0;
+      padding: 0;
+      color: #333;
+    }
+
+    header {
+      background: #222;
+      color: #fff;
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    main {
+      max-width: 800px;
+      margin: 2rem auto;
+      padding: 1rem;
+    }
+
+    .card {
+      background: #fff;
+      padding: 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      margin-bottom: 2rem;
+    }
+
+    h2 {
+      margin-top: 0;
+    }
+
+    label {
+      display: block;
+      margin-top: 1rem;
+      font-weight: bold;
+    }
+
+    input, select, textarea, button {
+      width: 100%;
+      margin-top: 0.5rem;
+      padding: 0.7rem;
+      font-size: 1rem;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    button {
+      margin-top: 1.5rem;
+      background: #222;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #444;
+    }
+
+    .post {
+      border-top: 1px solid #eee;
+      padding-top: 1rem;
+      margin-top: 1rem;
+    }
+
+    .post strong {
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    .meta {
+      font-size: 0.9rem;
+      color: #666;
+      margin-bottom: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Server Stories</h1>
+    <p>Real experiences from real service workers</p>
+  </header>
+
+  <main>
+    <div class="card">
+      <h2>Share Your Job Experience</h2>
+      <label for="location">Location</label>
+      <select id="location">
+        <option value="">Select location</option>
+        <option>New York, NY</option>
+        <option>Los Angeles, CA</option>
+        <option>Chicago, IL</option>
+        <option>Houston, TX</option>
+        <option>Other</option>
+      </select>
+
+      <label for="job">Job / Restaurant Name</label>
+      <input id="job" placeholder="Example: Olive Garden – Server" />
+
+      <label for="experience">Your Experience</label>
+      <textarea id="experience" placeholder="Talk about pay, hours, management, stress level, tips, etc."></textarea>
+
+      <button onclick="addPost()">Post Experience</button>
+    </div>
+
+    <div class="card">
+      <h2>Recent Experiences</h2>
+      <div id="posts"></div>
+    </div>
+  </main>
+
+  <script>
+    const postsContainer = document.getElementById('posts');
+
+    function loadPosts() {
+      const posts = JSON.parse(localStorage.getItem('serverPosts')) || [];
+      postsContainer.innerHTML = '';
+
+      posts.forEach(post => {
+        const div = document.createElement('div');
+        div.className = 'post';
+        div.innerHTML = `
+          <strong>${post.job}</strong>
+          <div class="meta">${post.location}</div>
+          <div>${post.experience}</div>
+        `;
+        postsContainer.appendChild(div);
+      });
+    }
+
+    function addPost() {
+      const location = document.getElementById('location').value;
+      const job = document.getElementById('job').value.trim();
+      const experience = document.getElementById('experience').value.trim();
+
+      if (!location || !job || !experience) {
+        alert('Please fill out all fields.');
+        return;
+      }
+
+      const posts = JSON.parse(localStorage.getItem('serverPosts')) || [];
+      posts.unshift({ location, job, experience });
+      localStorage.setItem('serverPosts', JSON.stringify(posts));
+
+      document.getElementById('job').value = '';
+      document.getElementById('experience').value = '';
+      document.getElementById('location').value = '';
+
+      loadPosts();
+    }
+
+    loadPosts();
+  </script>
+</body>
+</html>
